@@ -25,9 +25,25 @@ app.use(fileUpload({
 }));
 
 // ---------------- CORS ----------------
+const allowedOrigins = new Set([
+  ...(process.env.FRONTEND_URL || "")
+    .split(",")
+    .map((origin) => origin.trim())
+    .filter(Boolean),
+  "http://localhost:5173",
+  "http://127.0.0.1:5173",
+  "https://blogging-platform-adi.vercel.app",
+]);
+
 app.use(
   cors({
-    origin: process.env.FRONTEND_URL,
+    origin: (origin, callback) => {
+      // Allow requests without an Origin header (for example, server-to-server calls).
+      if (!origin || allowedOrigins.has(origin)) {
+        return callback(null, true);
+      }
+      return callback(new Error("Origin is not allowed by CORS"));
+    },
     credentials: true,
     methods: ["GET", "POST", "PUT", "DELETE"],
   })
