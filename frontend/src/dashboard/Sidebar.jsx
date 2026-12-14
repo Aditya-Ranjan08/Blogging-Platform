@@ -2,10 +2,11 @@ import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import axios from "axios";
 import toast from "react-hot-toast";
-import { LuBookOpen, LuFeather, LuFilePlus2, LuHouse, LuLogOut, LuMenu, LuUserRound, LuX } from "react-icons/lu";
+import { LuBookOpen, LuFeather, LuFilePlus2, LuGauge, LuHouse, LuLogOut, LuMenu, LuUserRound, LuX } from "react-icons/lu";
 import { useAuth } from "../context/AuthProvider";
 
 const items = [
+  { label: "Overview", icon: LuGauge },
   { label: "My Blogs", icon: LuBookOpen },
   { label: "Create Blog", icon: LuFilePlus2 },
   { label: "My Profile", icon: LuUserRound },

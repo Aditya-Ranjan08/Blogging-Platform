@@ -4,9 +4,11 @@ import Sidebar from "../dashboard/Sidebar";
 import MyProfile from "../dashboard/MyProfile";
 import MyBlogs from "../dashboard/MyBlogs";
 import CreateBlog from "../dashboard/CreateBlog";
-import { LuBookOpen, LuFilePlus2, LuUserRound } from "react-icons/lu";
+import DashboardOverview from "../dashboard/DashboardOverview";
+import { LuGauge, LuBookOpen, LuFilePlus2, LuUserRound } from "react-icons/lu";
 
 const pageCopy = {
+  Overview: { title: "Good to see you", subtitle: "Your creator space, all in one place.", icon: LuGauge },
   "My Blogs": { title: "Your stories", subtitle: "Manage the ideas you have shared with the world.", icon: LuBookOpen },
   "Create Blog": { title: "Write a new story", subtitle: "Every great post starts with a first line.", icon: LuFilePlus2 },
   "My Profile": { title: "Your profile", subtitle: "A little introduction to the voice behind the stories.", icon: LuUserRound },
@@ -14,7 +16,7 @@ const pageCopy = {
 
 function Dashboard() {
   const { profile } = useAuth();
-  const [component, setComponent] = useState("My Blogs");
+  const [component, setComponent] = useState("Overview");
   const page = pageCopy[component] || pageCopy["My Blogs"];
   const PageIcon = page.icon;
   const user = profile?.user || profile;
@@ -30,9 +32,9 @@ function Dashboard() {
         <div className="dashboard-content">
           <div className="dashboard-page-heading">
             <span className="dashboard-heading-icon"><PageIcon size={19} /></span>
-            <div><p>{component === "My Blogs" ? "YOUR CREATOR SPACE" : "CILLIBLOG WORKSPACE"}</p><h1>{page.title}</h1><span>{page.subtitle}</span></div>
+            <div><p>{component === "Overview" ? "YOUR CREATOR SPACE" : "CILLIBLOG WORKSPACE"}</p><h1>{component === "Overview" && user?.name ? `Welcome back, ${user.name.split(" ")[0]}` : page.title}</h1><span>{page.subtitle}</span></div>
           </div>
-          {component === "My Profile" ? <MyProfile /> : component === "Create Blog" ? <CreateBlog /> : <MyBlogs />}
+          {component === "Overview" ? <DashboardOverview user={user} setComponent={setComponent} /> : component === "My Profile" ? <MyProfile /> : component === "Create Blog" ? <CreateBlog /> : <MyBlogs />}
         </div>
         <footer className="dashboard-footer"><span>Made for curious minds and good stories.</span><span>(c) CilliBlog</span></footer>
       </main>
