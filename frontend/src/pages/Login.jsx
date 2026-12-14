@@ -21,7 +21,7 @@ function Login() {
         { email, password, role },
         {
           withCredentials: true,
-          headers: { "Content-Type": "multipart/form-data" },
+          headers: { "Content-Type": "application/json" },
         },
       );
       toast.success(data.message || "User logged in successfully", { duration: 3000 });
@@ -33,7 +33,8 @@ function Login() {
       navigateTo("/");
     } catch (error) {
       console.log(error);
-      toast.error(error.response?.data?.message || "Please fill required fields", { duration: 3000 });
+      const serverMessage = error.response?.data?.message || error.response?.data?.error;
+      toast.error(serverMessage || "Login request failed. Please try again.", { duration: 4000 });
     }
   };
 

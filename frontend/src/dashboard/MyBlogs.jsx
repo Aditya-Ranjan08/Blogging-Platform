@@ -2,93 +2,67 @@ import axios from "axios";
 import React, { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { Link, useNavigate } from "react-router-dom";
+import { LuArrowUpRight, LuFeather, LuFileText, LuPencil, LuTrash2 } from "react-icons/lu";
 
 function MyBlogs() {
   const navigateTo = useNavigate();
   const [myBlogs, setMyBlogs] = useState([]);
+  const [loading, setLoading] = useState(true);
+
   useEffect(() => {
     const fetchMyBlogs = async () => {
       try {
-        const { data } = await axios.get(
-          "https://blogging-platform-backend-68er.onrender.com/api/blogs/my-blog",
-          { withCredentials: true }
-        );
-        console.log(data);
+        const { data } = await axios.get("https://blogging-platform-backend-68er.onrender.com/api/blogs/my-blog", { withCredentials: true });
         setMyBlogs(data);
       } catch (error) {
         console.log(error);
+        toast.error(error.response?.data?.message || "Could not load your stories");
+      } finally {
+        setLoading(false);
       }
     };
     fetchMyBlogs();
   }, []);
 
   const handleDelete = async (id) => {
-    await axios
-      .delete(`https://blogging-platform-backend-68er.onrender.com/api/blogs/delete/${id}`, {
-        withCredentials: true,
-      })
-      .then((res) => {
-        toast.success(res.data.message || "Blog deleted successfully");
-        navigateTo("/");
-        setMyBlogs((value) => value.filter((blog) => blog._id !== id));
-      })
-      .catch((error) => {
-        toast.error(error.response.message || "Failed to delete blog");
-      });
+    try {
+      const { data } = await axios.delete(`https://blogging-platform-backend-68er.onrender.com/api/blogs/delete/${id}`, { withCredentials: true });
+      toast.success(data.message || "Blog deleted successfully");
+      navigateTo("/");
+      setMyBlogs((value) => value.filter((blog) => blog._id !== id));
+    } catch (error) {
+      toast.error(error.response?.data?.message || "Failed to delete blog");
+    }
   };
+
+  if (loading) return <div className="dashboard-loading"><span className="dashboard-loader" />Loading your stories…</div>;
+
   return (
-    <div>
-      <div className="container mx-auto my-12 p-4 max-w-6xl ">
-        <div className="grid gap-6 md:grid-cols-1 lg:grid-cols-2 xl:grid-cols-3 md:ml-20 ">
-          {myBlogs && myBlogs.length > 0 ? (
-            myBlogs.map((element) => (
-              //<Link to={`/blog/${element._id}`}
-              <div
-                className="bg-white shadow-lg rounded-lg overflow-hidden"
-                key={element._id}
-              >
-                {element?.blogImage && (
-                   <Link to={`/blog/${element._id}`}>
-                  <img
-                    src={element?.blogImage.url}
-                    alt="blogImg"
-                    className="w-full h-48 object-cover"
-                  />
-                  </Link>
-                )}
-                <div className="p-4">
-                  <span className="text-sm text-gray-600">
-                    {element.category}
-                  </span>
-                  <h4 className="text-xl font-semibold my-2">
-                    {element.title}
-                  </h4>
-                  <div className="flex justify-between mt-4">
-                    <Link
-                      to={`/blog/update/${element._id}`}
-                      className="text-blue-500 bg-white rounded-md shadow-lg px-3 py-1 border border-gray-400 hover:underline"
-                    >
-                      UPDATE
-                    </Link>
-                    <button
-                      onClick={() => handleDelete(element._id)}
-                      className="text-red-500 bg-white rounded-md shadow-lg px-3 py-1 border border-gray-400 hover:underline"
-                    >
-                      DELETE
-                    </button>
-                  </div>
+    <section className="dashboard-section">
+      <div className="dashboard-section-top"><div><h2>Published stories</h2><p>{myBlogs.length} {myBlogs.length === 1 ? "story" : "stories"} in your collection</p></div><span className="dashboard-count"><LuFileText size={15} /> {myBlogs.length}</span></div>
+      {myBlogs.length > 0 ? (
+        <div className="dashboard-blog-grid">
+          {myBlogs.map((blog) => (
+            <article className="dashboard-blog-card" key={blog._id}>
+              <Link to={`/blog/${blog._id}`} className="dashboard-blog-image-link" aria-label={`Read ${blog.title}`}>
+                {blog?.blogImage?.url ? <img className="dashboard-blog-image" src={blog.blogImage.url} alt={blog.title} /> : <div className="dashboard-blog-image dashboard-blog-placeholder"><LuFileText size={28} /></div>}
+                <span className="dashboard-blog-category">{blog.category}</span><span className="dashboard-blog-open"><LuArrowUpRight size={17} /></span>
+              </Link>
+              <div className="dashboard-blog-card-body">
+                <h3>{blog.title}</h3>
+                <p>{blog.about || "Your story is ready to be discovered."}</p>
+                <div className="dashboard-blog-actions">
+                  <Link to={`/blog/update/${blog._id}`}><LuPencil size={14} /> Edit story</Link>
+                  <button type="button" onClick={() => handleDelete(blog._id)}><LuTrash2 size={14} /> Delete</button>
                 </div>
               </div>
-              //</Link>
-            ))
-          ) : (
-            <p className="text-center text-gray-500">
-              You have not posted any blog to see!
-            </p>
-          )}
+            </article>
+          ))}
         </div>
-      </div>
-    </div>
+      ) : (
+        <div className="dashboard-empty"><span><LuFeather size={25} /></span><h3>Your first story is waiting.</h3><p>Turn that idea you have been carrying into something the world can read.</p></div>
+      )}
+    </section>
   );
 }
 

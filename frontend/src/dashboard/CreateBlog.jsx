@@ -1,6 +1,7 @@
 import axios from "axios";
 import React, { useState } from "react";
 import toast from "react-hot-toast";
+import { LuImagePlus, LuPenLine } from "react-icons/lu";
 
 function CreateBlog() {
   const [title, setTitle] = useState("");
@@ -12,7 +13,8 @@ function CreateBlog() {
 
   const changePhotoHandler = (e) => {
     console.log(e);
-    const file = e.target.files[0];
+    const file = e.target.files?.[0];
+    if (!file) return;
     const reader = new FileReader();
     reader.readAsDataURL(file);
     reader.onload = () => {
@@ -54,16 +56,18 @@ function CreateBlog() {
   };
   return (
     <div>
-      <div className="min-h-screen  py-10">
-        <div className="max-w-4xl mx-auto p-6 border  rounded-lg shadow-lg">
-          <h3 className="text-2xl font-semibold mb-8">Create Blog</h3>
-          <form onSubmit={handleCreateBlog} className="space-y-6">
-            <div className="space-y-2">
-              <label className="block text-lg">Category</label>
+      <div className="dashboard-composer-wrap">
+        <div className="dashboard-composer-card">
+          <div className="dashboard-composer-intro"><span><LuPenLine size={18} /></span><div><h2>Start with an idea</h2><p>Choose a category, add a cover, then tell your story.</p></div></div>
+          <form onSubmit={handleCreateBlog} className="dashboard-composer-form">
+            <div className="dashboard-composer-field">
+              <label className="dashboard-composer-label" htmlFor="blog-category">Category</label>
               <select
+                id="blog-category"
                 value={category}
                 onChange={(e) => setCategory(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-400 rounded-md outline-none"
+                className="dashboard-composer-input"
+                required
               >
                 <option value="">Select Category</option>
                 <option value="Devotion">Devotion</option>
@@ -74,47 +78,51 @@ function CreateBlog() {
               </select>
             </div>
 
-            <div className="space-y-2">
-              <label className="block text-lg">Title</label>
+            <div className="dashboard-composer-field">
+              <label className="dashboard-composer-label" htmlFor="blog-title">Story title</label>
               <input
+                id="blog-title"
                 type="text"
                 placeholder="Enter your blog title"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-400   rounded-md outline-none"
+                className="dashboard-composer-input"
+                required
               />
             </div>
 
-            <div className="space-y-2">
-              <label className="block text-lg">Blog Image</label>
-              <div className="flex items-center justify-center">
-                <img
-                  src={blogImagePreview ? `${blogImagePreview}` : "/imgPL.webp"}
-                  alt="Image"
-                  className="w-full max-w-sm h-auto rounded-md object-cover"
-                />
+            <div className="dashboard-composer-field">
+              <span className="dashboard-composer-label">Cover image</span>
+              <div className="dashboard-cover-preview">
+                {blogImagePreview ? <img src={blogImagePreview} alt="Selected blog cover" /> : <div><LuImagePlus size={26} /><span>Your cover image will appear here</span></div>}
               </div>
               <input
+                id="blog-image"
                 type="file"
+                accept="image/jpeg,image/png,image/webp"
                 onChange={changePhotoHandler}
-                className="w-full px-3 py-2 border border-gray-400   rounded-md outline-none"
+                className="dashboard-composer-input dashboard-file-picker"
+                required
               />
             </div>
 
-            <div className="space-y-2">
-              <label className="block text-lg">About</label>
+            <div className="dashboard-composer-field">
+              <label className="dashboard-composer-label" htmlFor="blog-about">Your story</label>
               <textarea
+                id="blog-about"
                 rows="5"
                 placeholder="Write something about your blog"
                 value={about}
                 onChange={(e) => setAbout(e.target.value)}
-                className="w-full px-3 py-2  border border-gray-400  rounded-md outline-none"
+                className="dashboard-composer-input dashboard-composer-textarea"
+                minLength={200}
+                required
               />
             </div>
 
             <button
               type="submit"
-              className="w-full py-3 px-4 bg-blue-600 hover:bg-blue-700 text-white rounded-md transition-colors duration-200"
+              className="dashboard-composer-submit"
             >
               Post Blog
             </button>

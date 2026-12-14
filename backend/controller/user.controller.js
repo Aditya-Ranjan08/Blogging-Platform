@@ -52,25 +52,23 @@ console.log("FILES:", req.files);
 };
 
 export const login = async (req, res) =>{
-    const {email, password,role}=req.body;
+    const {email, password,role}=req.body || {};
     try {
     if(!email || !password || !role) {
       return res.status(400).json({message:"Please fill required field"});  
     }
     const user = await User.findOne({email}).select("+password");
-    console.log(user)
-    if(!user.password){
-        return res.status(400).json({message:"User password is missing"}); 
+    if(!user || !user.password){
+        return res.status(401).json({message:"Invalid email and password"});
     }
     const isMatch = await bcrypt.compare(password, user.password);
-    if(!user || !isMatch){
-        return res.status(400).json({message:"Invalid email and password"}); 
+    if(!isMatch){
+        return res.status(401).json({message:"Invalid email and password"}); 
     }
     if(user.role!==role){
         return res.status(400).json({message:`Given role ${role} not found`}); 
     }
     const token = await createTokenAndSaveCookies(user._id, res);
-    console.log("Login:",token);
     res.status(200).json({message:"User logged in successfully",user:{
         _id:user._id,
         name:user.name,
@@ -80,7 +78,7 @@ export const login = async (req, res) =>{
     },token: token,
  });
  }catch (error) {
-        console.log(error)
+        console.error("Login failed:", error);
         return res.status(500).json({error:"Internal Sever error"}); 
     }
 };
