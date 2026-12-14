@@ -2,7 +2,7 @@ import axios from "axios";
 import React, { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { LuAtSign, LuCamera, LuCheck, LuGraduationCap, LuLockKeyhole, LuPhone, LuShieldCheck, LuUpload, LuUserRound } from "react-icons/lu";
-import { useAuth } from "../context/AuthProvider";
+import { useAuth } from "../context/useAuth";
 
 const API_URL = "https://blogging-platform-backend-68er.onrender.com/api/users";
 
@@ -29,7 +29,7 @@ function MyProfile() {
     setEducation(user.education || "");
     setPhotoPreview("");
     setPhoto(null);
-  }, [user?._id, user?.name, user?.email, user?.phone, user?.education, user?.photo?.url]);
+  }, [user]);
 
   const handlePhotoChange = (event) => {
     const file = event.target.files?.[0];

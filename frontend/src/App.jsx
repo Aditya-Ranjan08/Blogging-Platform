@@ -10,11 +10,12 @@ import Login from "../src/pages/Login";
 import Register from "../src/pages/Register";
 import Dashboard from "../src/pages/Dashboard";
 import Creators from "./pages/Creators";
-import { useAuth } from './context/AuthProvider';
+import { useAuth } from './context/useAuth';
 import {Toaster} from 'react-hot-toast';
 import UpdateBlog from './dashboard/UpdateBlog';
 import Detail from './pages/Detail';
 import NotFound from "./pages/NotFound";
+import ProfileSettings from "./pages/ProfileSettings";
 
 function App() {
   const location = useLocation();
@@ -39,6 +40,7 @@ function App() {
         <Route exact path="/login" element={<Login />} />
         <Route exact path="/register" element={<Register />} />
         <Route exact path="/dashboard" element={<Dashboard />} />
+        <Route exact path="/profile" element={<ProfileSettings />} />
         {/* Single page route */}
         <Route exact path="/blog/:id" element={<Detail />} />
 

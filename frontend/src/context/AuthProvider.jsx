@@ -1,9 +1,8 @@
 import axios from "axios";
-import React, { createContext, useContext, useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
+import { AuthContext } from "./AuthContext";
 
 const API_URL = "https://blogging-platform-backend-68er.onrender.com";
-
-export const AuthContext = createContext();
 
 export const AuthProvider = ({ children }) => {
   const [blogs, setBlogs] = useState();
@@ -63,4 +62,3 @@ export const AuthProvider = ({ children }) => {
   );
 };
 
-export const useAuth = () => useContext(AuthContext);

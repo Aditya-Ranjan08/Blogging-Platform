@@ -1,12 +1,13 @@
 import React, { useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { useAuth } from "../context/AuthProvider";
+import { useAuth } from "../context/useAuth";
 import Sidebar from "../dashboard/Sidebar";
 import MyProfile from "../dashboard/MyProfile";
 import MyBlogs from "../dashboard/MyBlogs";
 import CreateBlog from "../dashboard/CreateBlog";
 import DashboardOverview from "../dashboard/DashboardOverview";
 import { LuGauge, LuBookOpen, LuFilePlus2, LuUserRound } from "react-icons/lu";
+import AccountMenu from "../components/AccountMenu";
 
 const pageCopy = {
   Overview: { title: "Good to see you", subtitle: "Your creator space, all in one place.", icon: LuGauge },
@@ -50,7 +51,7 @@ function Dashboard() {
       <main className="dashboard-main">
         <header className="dashboard-topbar">
           <div className="dashboard-breadcrumb"><span>WORKSPACE</span><span className="dashboard-breadcrumb-dot">/</span><strong>{component}</strong></div>
-          <div className="dashboard-top-user"><span className="dashboard-top-avatar">{user?.photo?.url ? <img src={user.photo.url} alt="" /> : user?.name?.[0] || "W"}</span><span>{user?.name || "Writer"}</span></div>
+          <AccountMenu user={user} />
         </header>
         <div className="dashboard-content">
           <div className="dashboard-page-heading">

@@ -2,7 +2,7 @@ import axios from "axios";
 import React, { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { LuArrowRight, LuBookOpen, LuFeather, LuMail, LuSparkles, LuUsersRound } from "react-icons/lu";
-import { useAuth } from "../context/AuthProvider";
+import { useAuth } from "../context/useAuth";
 
 function Creators() {
   const [creators, setCreators] = useState([]);

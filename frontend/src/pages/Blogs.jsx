@@ -1,7 +1,7 @@
 import React, { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { LuArrowRight, LuBookOpen, LuSearch, LuSparkles } from "react-icons/lu";
-import { useAuth } from "../context/AuthProvider";
+import { useAuth } from "../context/useAuth";
 
 function Blogs() {
   const { blogs } = useAuth();

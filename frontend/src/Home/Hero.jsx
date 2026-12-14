@@ -1,7 +1,7 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import { LuArrowDown, LuArrowRight, LuFeather, LuSparkles } from "react-icons/lu";
-import { useAuth } from "../context/AuthProvider";
+import { useAuth } from "../context/useAuth";
 
 function Hero() {
   const { blogs } = useAuth();

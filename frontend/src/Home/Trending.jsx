@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import Carousel from "react-multi-carousel";
 import "react-multi-carousel/lib/styles.css";
 import { LuArrowRight, LuTrendingUp } from "react-icons/lu";
-import { useAuth } from "../context/AuthProvider";
+import { useAuth } from "../context/useAuth";
 
 const responsive = {
   desktop: { breakpoint: { max: 3000, min: 1100 }, items: 3 },
