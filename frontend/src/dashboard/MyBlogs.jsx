@@ -1,11 +1,10 @@
 import axios from "axios";
 import React, { useEffect, useState } from "react";
 import toast from "react-hot-toast";
-import { Link, useNavigate } from "react-router-dom";
+import { Link } from "react-router-dom";
 import { LuArrowUpRight, LuFeather, LuFileText, LuPencil, LuTrash2 } from "react-icons/lu";
 
 function MyBlogs() {
-  const navigateTo = useNavigate();
   const [myBlogs, setMyBlogs] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -28,7 +27,6 @@ function MyBlogs() {
     try {
       const { data } = await axios.delete(`https://blogging-platform-backend-68er.onrender.com/api/blogs/delete/${id}`, { withCredentials: true });
       toast.success(data.message || "Blog deleted successfully");
-      navigateTo("/");
       setMyBlogs((value) => value.filter((blog) => blog._id !== id));
     } catch (error) {
       toast.error(error.response?.data?.message || "Failed to delete blog");
@@ -44,7 +42,7 @@ function MyBlogs() {
         <div className="dashboard-blog-grid">
           {myBlogs.map((blog) => (
             <article className="dashboard-blog-card" key={blog._id}>
-              <Link to={`/blog/${blog._id}`} className="dashboard-blog-image-link" aria-label={`Read ${blog.title}`}>
+              <Link to={`/blog/${blog._id}`} state={{ fromDashboard: true }} className="dashboard-blog-image-link" aria-label={`Read ${blog.title}`}>
                 {blog?.blogImage?.url ? <img className="dashboard-blog-image" src={blog.blogImage.url} alt={blog.title} /> : <div className="dashboard-blog-image dashboard-blog-placeholder"><LuFileText size={28} /></div>}
                 <span className="dashboard-blog-category">{blog.category}</span><span className="dashboard-blog-open"><LuArrowUpRight size={17} /></span>
               </Link>

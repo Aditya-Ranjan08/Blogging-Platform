@@ -6,12 +6,12 @@ import Creator from '../Home/Creator';
 
 export const Home = () => {
   return (
-    <div>
+    <main className="site-home">
       <Hero/>
       <Trending/>
       <Devotional/>
       <Creator/>
-      </div>
+    </main>
   )
 }
 

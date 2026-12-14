@@ -21,9 +21,7 @@ function App() {
   const hideNavbarFooter = ["/dashboard", "/login", "/register"].includes(
     location.pathname
   );
-  const{blogs,isAuthenticated}=useAuth();
-  console.log(blogs);
-  console.log(isAuthenticated);
+  const { isAuthenticated, isAuthLoading } = useAuth();
 
   return (
    <div>
@@ -32,7 +30,7 @@ function App() {
        <Route
           exact
           path="/"
-          element={isAuthenticated===true?<Home /> : <Navigate to={"/login"} />}
+          element={isAuthLoading ? <div className="site-auth-page-loading">Restoring your session…</div> : isAuthenticated ? <Home /> : <Navigate to={"/login"} />}
         />
      <Route exact path="/blogs" element={<Blogs />} />
         <Route exact path="/about" element={<About />} />

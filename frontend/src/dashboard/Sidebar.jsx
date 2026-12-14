@@ -13,7 +13,7 @@ const items = [
 ];
 
 function Sidebar({ component, setComponent }) {
-  const { profile, setIsAuthenticated } = useAuth();
+  const { profile, setProfile, setIsAuthenticated } = useAuth();
   const navigateTo = useNavigate();
   const [show, setShow] = useState(false);
   const user = profile?.user || profile;
@@ -23,7 +23,9 @@ function Sidebar({ component, setComponent }) {
       const { data } = await axios.get("https://blogging-platform-backend-68er.onrender.com/api/users/logout", { withCredentials: true });
       toast.success(data.message);
       localStorage.removeItem("jwt");
+      delete axios.defaults.headers.common.Authorization;
       setIsAuthenticated(false);
+      setProfile(undefined);
       navigateTo("/login");
     } catch (error) {
       console.log(error);

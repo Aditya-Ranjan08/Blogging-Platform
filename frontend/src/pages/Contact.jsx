@@ -1,16 +1,11 @@
 import React from "react";
-import { FaEnvelope, FaMapMarkerAlt, FaPhone } from "react-icons/fa";
 import { useForm } from "react-hook-form";
 import axios from "axios";
 import toast from "react-hot-toast";
+import { LuArrowRight, LuAtSign, LuFeather, LuMapPin, LuMessageCircle, LuPhone, LuSend, LuSparkles } from "react-icons/lu";
 
 function Contact() {
-  const {
-    register,
-    handleSubmit,
-    watch,
-    formState: { errors },
-  } = useForm();
+  const { register, handleSubmit, reset, formState: { errors, isSubmitting } } = useForm();
 
   const onSubmit = async (data) => {
     const userInfo = {
@@ -20,101 +15,31 @@ function Contact() {
       message: data.message,
     };
     try {
-      await axios.post("https://api.web3forms.com/submit", userInfo);
+      const response = await axios.post("https://api.web3forms.com/submit", userInfo);
+      if (!response.data?.success) throw new Error(response.data?.message || "Message could not be sent");
       toast.success("Message sent successfully");
+      reset();
     } catch (error) {
-      toast.error("An error occurred");
+      toast.error(error.response?.data?.message || error.message || "An error occurred");
     }
   };
+
   return (
-    <div>
-      <div className="bg-gray-50 min-h-screen flex items-center justify-center py-12 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-4xl w-full space-y-8 bg-white p-10 rounded-lg shadow-lg">
-          <div className="text-center">
-            <h2 className="text-3xl font-extrabold text-gray-900">
-              Contact Us
-            </h2>
-          </div>
-          <div className="flex flex-col md:flex-row justify-between">
-            <div className="w-full md:w-1/2 mb-8 md:mb-0 md:pr-4">
-              <h3 className="text-lg font-medium text-gray-700 mb-4">
-                Send us a message
-              </h3>
-              <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-                <div>
-                  <input
-                    type="text"
-                    name="username"
-                    placeholder="Your Name"
-                    className="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
-                    {...register("username", { required: true })}
-                  />
-                  {errors.username && (
-                    <span className="text-sm text-red-500 font-semibold">
-                      This field is required
-                    </span>
-                  )}
-                </div>
-                <div>
-                  <input
-                    type="email"
-                    name="email"
-                    placeholder="Your Email"
-                    className="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
-                    {...register("email", { required: true })}
-                  />
-                  {errors.email && (
-                    <span className="text-sm text-red-500 font-semibold">
-                      This field is required
-                    </span>
-                  )}
-                </div>
-                <div>
-                  <textarea
-                    name="message"
-                    placeholder="Your Message"
-                    className="w-full px-4 py-2 border rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
-                    {...register("message", { required: true })}
-                  />
-                  {errors.message && (
-                    <span className="text-sm text-red-500 font-semibold">
-                      This field is required
-                    </span>
-                  )}
-                </div>
-                <div>
-                  <button
-                    type="submit"
-                    className="w-full bg-black text-white px-4 py-2 rounded-lg hover:bg-yellow-600 duration-300 "
-                  >
-                    Send Message
-                  </button>
-                </div>
-              </form>
-            </div>
-            <div className="w-full md:w-1/2 md:pl-4">
-              <h3 className="text-lg font-medium text-gray-700 mb-4">
-                Contact Information
-              </h3>
-              <ul className="space-y-4">
-                <li className="flex items-center space-x-2">
-                  <FaPhone className="text-red-500" />
-                  <span>+91 9876543210</span>
-                </li>
-                <li className="flex items-center space-x-2">
-                  <FaEnvelope className="text-pink-500" />
-                  <span>adityaranjan9628@gmail.com</span>
-                </li>
-                <li className="flex items-center space-x-2">
-                  <FaMapMarkerAlt className="text-green-500" />
-                  <span>Lucknow, India</span>
-                </li>
-              </ul>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
+    <main className="contact-page">
+      <section className="contact-hero"><div className="contact-hero-inner"><span className="contact-eyebrow"><LuSparkles size={15} /> WE’RE ALL EARS</span><h1>Let’s start a<br /><em>conversation.</em></h1><p>Have a story idea, a question, or just want to say hello? We would love to hear from you.</p><div className="contact-hero-mark"><LuMessageCircle size={28} /></div><span className="contact-hero-orbit" /></div></section>
+
+      <section className="contact-layout">
+        <div className="contact-info-panel"><span className="contact-info-eyebrow"><LuFeather size={15} /> A NOTE, A HELLO, AN IDEA</span><h2>Good things begin<br />with a message.</h2><p>Use the form or reach out directly. We’ll get back to you as soon as we can.</p><div className="contact-info-list"><a href="mailto:adityaranjan9628@gmail.com" className="contact-info-item"><span><LuAtSign size={18} /></span><div><small>EMAIL US</small><strong>adityaranjan9628@gmail.com</strong></div><LuArrowRight size={15} /></a><a href="tel:+919876543210" className="contact-info-item"><span><LuPhone size={18} /></span><div><small>GIVE US A CALL</small><strong>+91 98765 43210</strong></div><LuArrowRight size={15} /></a><div className="contact-info-item"><span><LuMapPin size={18} /></span><div><small>FIND US</small><strong>Lucknow, India</strong></div></div></div><div className="contact-info-note">A thoughtful community is built one conversation at a time.</div></div>
+
+        <div className="contact-form-panel"><div className="contact-form-heading"><span>WRITE TO US</span><h2>Send a message</h2><p>We usually reply within a couple of working days.</p></div><form onSubmit={handleSubmit(onSubmit)} className="contact-form">
+          <div className="contact-field"><label htmlFor="contact-name">Your name</label><input id="contact-name" type="text" placeholder="How should we call you?" autoComplete="name" aria-invalid={Boolean(errors.username)} {...register("username", { required: "Please enter your name" })} />{errors.username && <small className="contact-error">{errors.username.message}</small>}</div>
+          <div className="contact-field"><label htmlFor="contact-email">Email address</label><input id="contact-email" type="email" placeholder="you@example.com" autoComplete="email" aria-invalid={Boolean(errors.email)} {...register("email", { required: "Please enter your email", pattern: { value: /^\S+@\S+\.\S+$/, message: "Enter a valid email address" } })} />{errors.email && <small className="contact-error">{errors.email.message}</small>}</div>
+          <div className="contact-field"><label htmlFor="contact-message">Your message</label><textarea id="contact-message" rows="5" placeholder="Tell us what’s on your mind…" aria-invalid={Boolean(errors.message)} {...register("message", { required: "Please write a message", minLength: { value: 10, message: "Please add a little more detail" } })} />{errors.message && <small className="contact-error">{errors.message.message}</small>}</div>
+          <button type="submit" className="contact-submit" disabled={isSubmitting}>{isSubmitting ? "Sending your note…" : "Send your message"}<LuSend size={16} /></button>
+          <p className="contact-form-footnote">Your details are only used to reply to your message.</p>
+        </form></div>
+      </section>
+    </main>
   );
 }
 

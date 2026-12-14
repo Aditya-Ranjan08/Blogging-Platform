@@ -1,103 +1,57 @@
 import React, { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
-import { AiOutlineMenu } from "react-icons/ai";
-import { IoCloseSharp } from "react-icons/io5";
+import { Link, NavLink, useNavigate } from "react-router-dom";
+import { LuArrowRight, LuFeather, LuMenu, LuX } from "react-icons/lu";
 import { useAuth } from "../context/AuthProvider";
 import axios from "axios";
 import toast from "react-hot-toast";
 
+const links = [
+  { to: "/", label: "Home" },
+  { to: "/blogs", label: "Stories" },
+  { to: "/creators", label: "Creators" },
+  { to: "/about", label: "About" },
+  { to: "/contact", label: "Contact" },
+];
+
 function Navbar() {
-
-  const [show,setShow] = useState(false);
-
- const { profile, isAuthenticated, setIsAuthenticated } = useAuth();
-  console.log(profile?.user);
+  const [show, setShow] = useState(false);
+  const { profile, isAuthenticated, isAuthLoading, setIsAuthenticated, setProfile } = useAuth();
   const navigateTo = useNavigate();
+  const user = profile?.user || profile;
 
-  const handleLogout = async (e) => {
-    e.preventDefault();
+  const handleLogout = async () => {
     try {
-      const { data } = await axios.get(
-        "https://blogging-platform-backend-68er.onrender.com/api/users/logout",
-        { withCredentials: true }
-      );
-      console.log(data);
-      localStorage.removeItem("jwt"); // deleting token in localStorage so that if user logged out it will goes to login page
+      const { data } = await axios.get("https://blogging-platform-backend-68er.onrender.com/api/users/logout", { withCredentials: true });
+      localStorage.removeItem("jwt");
+      delete axios.defaults.headers.common.Authorization;
       toast.success(data.message);
       setIsAuthenticated(false);
+      setProfile(undefined);
       navigateTo("/login");
     } catch (error) {
       console.log(error);
-      toast.error("Failed to logout");
+      toast.error(error.response?.data?.message || "Failed to logout");
     }
   };
-  return (
-     <>
-      <nav className="shadow-lg px-4 py-3">
-        <div className="flex items-center justify-between container mx-auto">
-          <div className="font-semibold text-xl">
-            Cilli<span className="text-blue-500">Blog</span>
-          </div>
-          {/* Desktop */}
-          <div className="mx-6">
-            <ul className=" hidden md:flex  space-x-6">
-              <Link to="/" className="hover:text-blue-500">HOME</Link>
-              <Link to="/blogs" className="hover:text-blue-500">BLOGS</Link>
-              <Link to="/creators" className="hover:text-blue-500">CREATORS</Link>
-              <Link to="/about" className="hover:text-blue-500">ABOUT</Link>
-              <Link to="contact/" className="hover:text-blue-500">CONTACT</Link>
-            </ul>
-            <div className="md:hidden" onClick={()=>setShow(!show)}>{show?< IoCloseSharp size={24}/>:<AiOutlineMenu size={24} />}</div>
-          </div>
-          <div className="space-x-2 hidden md:flex">
-              {isAuthenticated && profile?.user?.role === "admin" ? (
-              <Link
-                to="/dashboard"
-                className="bg-blue-600 text-white font-semibold hover:bg-blue-800 duration-300 px-4 py-2 rounded"
-              >
-                DASHBOARD
-              </Link>
-            ) : (
-              ""
-            )}
 
-            {!isAuthenticated ? (
-              <Link
-                to="/Login"
-                className="bg-red-600 text-white font-semibold hover:bg-red-800 duration-300 px-4 py-2 rounded"
-              >
-                LOGIN
-              </Link>
-            ) : (
-              <div>
-                <button
-                  onClick={handleLogout}
-                  className="bg-red-600 text-white font-semibold hover:bg-red-800 duration-300 px-4 py-2 rounded"
-                >
-                  LOGOUT
-                </button>
-              </div>
-            )}
+  const closeMenu = () => setShow(false);
+
+  return (
+    <header className="site-header">
+      <nav className="site-nav" aria-label="Main navigation">
+        <div className="site-nav-inner">
+          <Link to="/" className="site-brand" onClick={closeMenu}><span className="site-brand-icon"><LuFeather size={18} /></span><span>Cilli<strong>Blog</strong></span></Link>
+          <div className="site-nav-links">{links.map((link) => <NavLink key={link.to} to={link.to} className={({ isActive }) => `site-nav-link ${isActive ? "site-nav-link-active" : ""}`}>{link.label}</NavLink>)}</div>
+          <div className="site-nav-actions">
+            {isAuthenticated && user?.role === "admin" && <Link to="/dashboard" className="site-dashboard-link">Dashboard <LuArrowRight size={14} /></Link>}
+            {isAuthLoading ? <span className="site-auth-check">Checking session…</span> : isAuthenticated ? <button type="button" onClick={handleLogout} className="site-login-link">Sign out</button> : <Link to="/login" className="site-login-link">Sign in <LuArrowRight size={14} /></Link>}
           </div>
+          <button type="button" className="site-menu-toggle" aria-label={show ? "Close menu" : "Open menu"} aria-expanded={show} onClick={() => setShow(!show)}>{show ? <LuX size={22} /> : <LuMenu size={22} />}</button>
         </div>
-        {/* mobile navbar */}
-        {show && (
-          <div className="bg-white">
-             <ul className="flex flex-col h-screen items-center justify-center space-y-3 md:hidden text-xl">
-              <Link to="/" onClick={()=>setShow(!show)} smooth="true" duration={500} offset={-70} activeClass="active" className="hover:text-blue-500">HOME</Link>
-              <Link to="/blogs" onClick={()=>setShow(!show)} smooth="true" duration={500} offset={-70} activeClass="active" className="hover:text-blue-500">BLOGS</Link>
-              <Link to="/creators" onClick={()=>setShow(!show)} smooth="true" duration={500} offset={-70} activeClass="active" className="hover:text-blue-500">CREATORS</Link>
-              <Link to="/about" onClick={()=>setShow(!show)} smooth="true" duration={500} offset={-70} activeClass="active" className="hover:text-blue-500">ABOUT</Link>
-              <Link to="contact/" onClick={()=>setShow(!show)} smooth="true" duration={500} offset={-70} activeClass="active" className="hover:text-blue-500">CONTACT</Link>
-            </ul>
-          </div>
-        )}
+        {show && <div className="site-mobile-menu"><div className="site-mobile-links">{links.map((link) => <NavLink key={link.to} to={link.to} onClick={closeMenu}>{link.label}</NavLink>)}</div><div className="site-mobile-actions">{isAuthLoading ? <span className="site-auth-check">Checking session…</span> : <>{isAuthenticated && user?.role === "admin" && <Link to="/dashboard" onClick={closeMenu}>Dashboard</Link>}{isAuthenticated ? <button type="button" onClick={handleLogout}>Sign out</button> : <Link to="/login" onClick={closeMenu}>Sign in <LuArrowRight size={15} /></Link>}</>}</div></div>}
       </nav>
-  
-  </>
-  )
+    </header>
+  );
 }
 
 export default Navbar;
-
-

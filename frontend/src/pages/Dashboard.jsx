@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { useAuth } from "../context/AuthProvider";
 import Sidebar from "../dashboard/Sidebar";
 import MyProfile from "../dashboard/MyProfile";
@@ -14,16 +15,38 @@ const pageCopy = {
   "My Profile": { title: "Your profile", subtitle: "A little introduction to the voice behind the stories.", icon: LuUserRound },
 };
 
+const viewToComponent = {
+  overview: "Overview",
+  "my-blogs": "My Blogs",
+  "create-blog": "Create Blog",
+  "my-profile": "My Profile",
+};
+
+const componentToView = {
+  Overview: "overview",
+  "My Blogs": "my-blogs",
+  "Create Blog": "create-blog",
+  "My Profile": "my-profile",
+};
+
 function Dashboard() {
   const { profile } = useAuth();
-  const [component, setComponent] = useState("Overview");
+  const [searchParams, setSearchParams] = useSearchParams();
+  const [component, setComponent] = useState(() => viewToComponent[searchParams.get("view")] || "Overview");
+  const changeComponent = (value) => {
+    setComponent(value);
+    const nextParams = new URLSearchParams(searchParams);
+    if (value === "Overview") nextParams.delete("view");
+    else nextParams.set("view", componentToView[value]);
+    setSearchParams(nextParams, { replace: true });
+  };
   const page = pageCopy[component] || pageCopy["My Blogs"];
   const PageIcon = page.icon;
   const user = profile?.user || profile;
 
   return (
     <div className="dashboard-layout">
-      <Sidebar component={component} setComponent={setComponent} />
+      <Sidebar component={component} setComponent={changeComponent} />
       <main className="dashboard-main">
         <header className="dashboard-topbar">
           <div className="dashboard-breadcrumb"><span>WORKSPACE</span><span className="dashboard-breadcrumb-dot">/</span><strong>{component}</strong></div>
@@ -34,7 +57,7 @@ function Dashboard() {
             <span className="dashboard-heading-icon"><PageIcon size={19} /></span>
             <div><p>{component === "Overview" ? "YOUR CREATOR SPACE" : "CILLIBLOG WORKSPACE"}</p><h1>{component === "Overview" && user?.name ? `Welcome back, ${user.name.split(" ")[0]}` : page.title}</h1><span>{page.subtitle}</span></div>
           </div>
-          {component === "Overview" ? <DashboardOverview user={user} setComponent={setComponent} /> : component === "My Profile" ? <MyProfile /> : component === "Create Blog" ? <CreateBlog /> : <MyBlogs />}
+          {component === "Overview" ? <DashboardOverview user={user} setComponent={changeComponent} /> : component === "My Profile" ? <MyProfile /> : component === "Create Blog" ? <CreateBlog /> : <MyBlogs />}
         </div>
         <footer className="dashboard-footer"><span>Made for curious minds and good stories.</span><span>(c) CilliBlog</span></footer>
       </main>

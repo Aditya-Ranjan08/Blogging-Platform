@@ -25,8 +25,12 @@ function Login() {
         },
       );
       toast.success(data.message || "User logged in successfully", { duration: 3000 });
+      if (data.token) {
+        localStorage.setItem("jwt", data.token);
+        axios.defaults.headers.common.Authorization = `Bearer ${data.token}`;
+      }
       setIsAuthenticated(true);
-      setProfile(data);
+      setProfile(data.user);
       setEmail("");
       setPassword("");
       setRole("");

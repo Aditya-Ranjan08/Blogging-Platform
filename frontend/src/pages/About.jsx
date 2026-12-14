@@ -1,74 +1,32 @@
 import React from "react";
+import { Link } from "react-router-dom";
+import { LuArrowRight, LuCode, LuCloud, LuFeather, LuHeart, LuLayers3, LuSparkles, LuTerminal } from "react-icons/lu";
 import { useAuth } from "../context/AuthProvider";
+
+const expertise = [
+  { icon: LuCode, title: "Frontend", details: "React, Angular, Vue, JavaScript, HTML, CSS, and thoughtful responsive design." },
+  { icon: LuTerminal, title: "Backend", details: "Node.js, Express, Django, and practical experience with SQL and MongoDB." },
+  { icon: LuLayers3, title: "Building & shipping", details: "Docker, Kubernetes, CI/CD, and the craft of taking an idea into production." },
+  { icon: LuCloud, title: "Cloud", details: "AWS, Azure, and Google Cloud for applications that can grow with their users." },
+];
 
 function About() {
   const { profile } = useAuth();
-  console.log(profile);
+  const user = profile?.user || profile;
+  const name = user?.name || "Aditya Ranjan";
+
   return (
-    <div className="container mx-auto my-12 p-4 space-y-9">
-      <h1 className="text-2xl font-bold mb-6">About</h1>
-      <p>
-        This is{" "}
-        <strong className="text-blue-800 font-semibold hover:scale-105 duration-500">
-          {profile?.user?.name}
-        </strong>{" "}
-        a proficient full stack developer with a robust skill set spanning both
-        front-end and back-end technologies. With a passion for building
-        dynamic, responsive, and user-friendly web applications, Aditya Ranjan excels in
-        crafting seamless digital experiences.
-      </p>
-      <h2 className="font-semibold text-blue-800 text-xl">
-        Technical Expertise:
-      </h2>
-      <p>
-        Front-End: Adept in modern JavaScript frameworks and libraries such as
-        React.js, Angular, and Vue.js. Skilled in HTML5, CSS3, and responsive
-        design principles to create intuitive and visually appealing interfaces.
-        Back-End: Proficient in server-side technologies including Node.js,
-        Express.js, and Django. Experienced with database management using SQL
-        and NoSQL databases like MySQL, PostgreSQL, and MongoDB. DevOps:
-        Knowledgeable in containerization and orchestration tools such as Docker
-        and Kubernetes. Familiar with continuous integration and deployment
-        (CI/CD) pipelines. Cloud Services: Experience with cloud platforms like
-        AWS, Azure, and Google Cloud, enabling scalable and reliable application
-        deployment.
-      </p>
-      <h2 className="font-semibold text-blue-800 text-xl">
-        Professional Highlights:
-      </h2>
-      <p>
-        Successfully developed and deployed numerous full-stack applications,
-        demonstrating strong problem-solving skills and a keen eye for detail.
-        Collaborated with cross-functional teams to deliver high-quality
-        software solutions within tight deadlines. Continuously learning and
-        adapting to emerging technologies and industry trends to stay ahead in
-        the fast-evolving tech landscape.
-      </p>
-      <br />
-      <p>
-      <span>
-        Aditya R is dedicated to leveraging his expertise to contribute to
-        innovative projects and drive technological advancements. Whether
-        working on front-end interfaces or back-end logic, he is passionate
-        about delivering exceptional digital solutions that meet user needs and
-        exceed client expectations.
-      </span>
-      </p>
+    <main className="about-page">
+      <section className="about-hero"><div className="about-hero-inner"><span className="about-eyebrow"><LuFeather size={15} /> A LITTLE ABOUT THE PERSON BEHIND THE PAGE</span><h1>Hey, I’m <em>{name.split(" ")[0]}.</em><br />Builder by day.<br />Story lover always.</h1><p>I enjoy making useful things for the web and sharing the lessons, curiosities, and small discoveries along the way.</p><a href="#about-story" className="about-hero-link">Get to know me <LuArrowRight size={16} /></a><span className="about-hero-orbit about-hero-orbit-one" /><span className="about-hero-orbit about-hero-orbit-two" /><span className="about-hero-mark"><LuCode size={27} /></span></div></section>
 
-      <h2 className="font-semibold text-blue-800 text-xl">
-        Personal Interests and Inspiration:
-      </h2>
+      <section className="about-story-section" id="about-story"><div className="about-story-aside"><span>01 / THE STORY</span><div className="about-story-line" /><span className="about-aside-quote">“</span></div><div className="about-story-copy"><span className="about-section-kicker">NICE TO MEET YOU</span><h2>Curiosity is where<br />good work begins.</h2><p>I’m {name}, a full stack developer who enjoys turning thoughtful ideas into useful, friendly web experiences. I like working across the stack—from shaping a clear interface to building the logic and data behind it.</p><p>Over the years, I’ve built full stack applications, collaborated with teams, and kept learning as tools and technologies evolve. I care about solving real problems, sweating the small details, and making software feel a little more human.</p><div className="about-signoff"><span className="about-signoff-icon"><LuHeart size={17} /></span><span>Always learning. Always building.</span></div></div></section>
 
-      <p>
-        Beyond his professional achievements, Aditya is a big fan of cricket and
-        holds immense admiration for <strong> King Kohli.</strong> His favorite
-        person and biggest inspiration is his twin brother,{" "}
-        <strong>Abhinay.</strong> Their friendly rivalry and deep bond have
-        significantly shaped Aditya’s journey. Abhinay is not only a great
-        competitor but also a steadfast friend, constantly motivating Aditya to
-        strive for excellence.
-      </p>
-    </div>
+      <section className="about-expertise-section"><div className="about-section-heading"><span className="about-section-kicker"><LuSparkles size={14} /> WHAT I WORK WITH</span><h2>A toolkit for turning ideas<br />into experiences.</h2><p>A mix of technologies that helps me build across the whole product.</p></div><div className="about-expertise-grid">{expertise.map(({ icon: Icon, title, details }, index) => <article className="about-expertise-card" key={title}><span className="about-expertise-number">0{index + 1}</span><span className="about-expertise-icon"><Icon size={20} /></span><h3>{title}</h3><p>{details}</p></article>)}</div></section>
+
+      <section className="about-life-section"><div className="about-life-art"><div className="about-life-orbit" /><span className="about-life-star">✳</span><span className="about-life-ball">●</span><div className="about-life-caption"><LuHeart size={15} /> THE THINGS THAT KEEP ME GOING</div></div><div className="about-life-copy"><span className="about-section-kicker">OUTSIDE THE EDITOR</span><h2>A little friendly<br />competition helps.</h2><p>I’m a big cricket fan and admire Virat Kohli for the focus and determination he brings to the game. My twin brother Abhinay is my favorite person and biggest inspiration—our friendly rivalry keeps life interesting, and his support keeps me moving forward.</p><div className="about-interest-tags"><span>Cricket</span><span>Learning</span><span>Building things</span></div></div></section>
+
+      <section className="about-contact-cta"><div><span>LET’S MAKE SOMETHING MEANINGFUL</span><h2>Good ideas are better shared.</h2><p>Have a project in mind or a story to tell? I’d be happy to hear from you.</p></div><Link to="/contact">Say hello <LuArrowRight size={16} /></Link></section>
+    </main>
   );
 }
 

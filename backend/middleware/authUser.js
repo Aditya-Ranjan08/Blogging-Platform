@@ -4,8 +4,10 @@ import jwt from "jsonwebtoken";
 //Authentication
 export const isAuthenticated = async(req,res,next) =>{
     try {
-        const token = req.cookies.jwt;
-        console.log("Middleware:",token);
+        const bearerToken = req.headers.authorization?.startsWith("Bearer ")
+            ? req.headers.authorization.slice(7)
+            : undefined;
+        const token = bearerToken || req.cookies.jwt;
         if(!token) {
             return res.status(401).json({error:"User not authenticated"});
         }

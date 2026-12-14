@@ -1,49 +1,31 @@
 import axios from "axios";
 import React, { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { LuArrowRight, LuFeather } from "react-icons/lu";
 
 function Creator() {
-  const [admin, setAdmin] = useState([]);
-  console.log(admin);
+  const [creators, setCreators] = useState([]);
   useEffect(() => {
     const fetchAdmins = async () => {
-      const { data } = await axios.get(
-        "https://blogging-platform-backend-68er.onrender.com/api/users/admins",
-        {
-          withCredentials: true,
-        }
-      );
-      console.log(data);
-      setAdmin(data);
+      try {
+        const { data } = await axios.get("https://blogging-platform-backend-68er.onrender.com/api/users/admins", { withCredentials: true });
+        setCreators(Array.isArray(data) ? data : []);
+      } catch (error) {
+        console.log(error);
+      }
     };
     fetchAdmins();
   }, []);
+
+  if (!creators.length) return null;
+
   return (
-    <div className=" container mx-auto p-4">
-      <h1 className="text-2xl font-semibold mb-6">Popular Creators</h1>
-      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-5 rounded-full my-5">
-        {admin && admin.length > 0 ? (
-          admin.slice(0, 4).map((element) => {
-            return (
-              <div key={element._id}>
-                <div className="">
-                  <img
-                    src={element.photo.url}
-                    alt="blog"
-                    className="md:w-56 md:h-56 object-cover border border-black rounded-full items-center "
-                  />
-                  <div className="text-center md:ml-[-90px]">
-                    <p>{element.name}</p>
-                    <p className="text-gray-600 text-xs">{element.role}</p>
-                  </div>
-                </div>
-              </div>
-            );
-          })
-        ) : (
-          <div></div>
-        )}
+    <section className="site-creators-section">
+      <div className="site-section site-creators-inner">
+        <div className="site-creators-heading"><div><span className="site-kicker"><LuFeather size={14} /> THE PEOPLE BEHIND THE PAGES</span><h2>Meet our storytellers.</h2><p>Ideas feel brighter when they are shared. Get to know the voices in our community.</p></div><Link to="/creators" className="site-button-outline">Meet all creators <LuArrowRight size={15} /></Link></div>
+        <div className="site-creator-grid">{creators.slice(0, 4).map((creator, index) => <article className="site-creator-card" key={creator._id}><span className="site-creator-number">0{index + 1}</span><div className="site-creator-photo">{creator.photo?.url ? <img src={creator.photo.url} alt={creator.name} /> : <span>{creator.name?.[0] || "C"}</span>}</div><h3>{creator.name}</h3><p><LuFeather size={12} /> CilliBlog creator</p></article>)}</div>
       </div>
-    </div>
+    </section>
   );
 }
 

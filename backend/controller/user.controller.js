@@ -1,7 +1,19 @@
 import { User } from "../models/user.model.js";
 import { v2 as cloudinary } from 'cloudinary';
 import bcrypt from "bcryptjs";
+import validator from "validator";
 import createTokenAndSaveCookies from "../jwt/AuthToken.js"
+
+const publicUser = (user) => ({
+    _id: user._id,
+    name: user.name,
+    email: user.email,
+    phone: user.phone,
+    education: user.education,
+    role: user.role,
+    photo: user.photo,
+    createdAt: user.createdAt,
+});
 
 export const register =async(req,res)=>{
     console.log("BODY:", req.body);
@@ -96,8 +108,83 @@ export const logout = (req,res)=>{
 };
 
 export const getMyProfile = async(req,res)=>{
-    const user = await req.user;
-    res.status(200).json({user});
+    res.status(200).json({user: publicUser(req.user)});
+};
+
+export const updateMyProfile = async (req, res) => {
+    try {
+        const name = req.body?.name?.trim();
+        const email = req.body?.email?.trim().toLowerCase();
+        const phone = req.body?.phone?.trim();
+        const education = req.body?.education?.trim();
+
+        if (!name || !email || !phone || !education) {
+            return res.status(400).json({ message: "Please complete all profile fields" });
+        }
+        if (!validator.isEmail(email)) {
+            return res.status(400).json({ message: "Please enter a valid email address" });
+        }
+
+        const duplicate = await User.findOne({
+            _id: { $ne: req.user._id },
+            $or: [{ email }, { phone }],
+        });
+        if (duplicate) {
+            return res.status(409).json({ message: duplicate.email === email ? "That email is already in use" : "That phone number is already in use" });
+        }
+
+        const photo = req.files?.photo;
+        if (photo) {
+            const allowedFormats = ["image/jpeg", "image/png", "image/webp"];
+            if (!allowedFormats.includes(photo.mimetype)) {
+                return res.status(400).json({ message: "Profile photo must be JPG, PNG or WebP" });
+            }
+            const uploadedPhoto = await cloudinary.uploader.upload(photo.tempFilePath);
+            req.user.photo = {
+                public_id: uploadedPhoto.public_id,
+                url: uploadedPhoto.secure_url || uploadedPhoto.url,
+            };
+        }
+
+        req.user.name = name;
+        req.user.email = email;
+        req.user.phone = phone;
+        req.user.education = education;
+        await req.user.save();
+
+        return res.status(200).json({ message: "Profile updated successfully", user: publicUser(req.user) });
+    } catch (error) {
+        if (error.code === 11000) {
+            return res.status(409).json({ message: "Email or phone number is already in use" });
+        }
+        console.error("Profile update failed:", error);
+        return res.status(500).json({ message: "Could not update your profile" });
+    }
+};
+
+export const changeMyPassword = async (req, res) => {
+    try {
+        const { currentPassword, newPassword } = req.body || {};
+        if (!currentPassword || !newPassword) {
+            return res.status(400).json({ message: "Enter your current and new password" });
+        }
+        if (newPassword.length < 8) {
+            return res.status(400).json({ message: "New password must be at least 8 characters" });
+        }
+
+        const user = await User.findById(req.user._id).select("+password");
+        const currentPasswordMatches = await bcrypt.compare(currentPassword, user.password);
+        if (!currentPasswordMatches) {
+            return res.status(400).json({ message: "Current password is incorrect" });
+        }
+
+        user.password = await bcrypt.hash(newPassword, 10);
+        await user.save();
+        return res.status(200).json({ message: "Password changed successfully" });
+    } catch (error) {
+        console.error("Password change failed:", error);
+        return res.status(500).json({ message: "Could not change your password" });
+    }
 };
 
 export const getAdmins = async(req,res)=>{

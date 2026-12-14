@@ -1,60 +1,66 @@
 import axios from "axios";
-import React, { createContext, useEffect, useState } from "react";
-import { useContext } from 'react';
-import Cookies from "js-cookie";
+import React, { createContext, useContext, useEffect, useState } from "react";
+
+const API_URL = "https://blogging-platform-backend-68er.onrender.com";
 
 export const AuthContext = createContext();
-export const AuthProvider = ({children})=>{
 
-const [blogs,setBlogs]=useState();
-const [profile,setProfile] = useState();
+export const AuthProvider = ({ children }) => {
+  const [blogs, setBlogs] = useState();
+  const [profile, setProfile] = useState();
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [isAuthLoading, setIsAuthLoading] = useState(true);
 
+  useEffect(() => {
+    let cancelled = false;
 
-const [isAuthenticated,setIsAuthenticated] = useState(false);
+    const storedToken = localStorage.getItem("jwt");
+    if (storedToken) {
+      axios.defaults.headers.common.Authorization = `Bearer ${storedToken}`;
+    }
 
- useEffect(() => {
-        const fetchProfile = async () => {
+    const fetchProfile = async () => {
       try {
-        // token should be let type variable because its value will change in every login. (in backend also)
-       // let token = localStorage.getItem("jwt"); // Retrieve the token directly from the localStorage (Go to login.jsx)
-        //console.log(token);
-        const token= Cookies.get("token");
-        const parsedToken=token?JSON.parse(token):undefined
-        if (parsedToken) {
-          const { data } = await axios.get(
-            "https://blogging-platform-backend-68er.onrender.com/api/users/my-profile",
-            {
-              withCredentials: true,
-              headers: {
-                "Content-Type": "application/json",
-              },
-            }
-          );
-          console.log(data.user);
-          setProfile(data.user);
-          setIsAuthenticated(true);
-        }
+        const { data } = await axios.get(`${API_URL}/api/users/my-profile`, {
+          withCredentials: true,
+          headers: { "Content-Type": "application/json" },
+        });
+        if (cancelled) return;
+        setProfile(data.user);
+        setIsAuthenticated(true);
       } catch (error) {
-        console.log(error);
+        if (cancelled) return;
+        if (error.response?.status === 401 || error.response?.status === 404) {
+          localStorage.removeItem("jwt");
+          delete axios.defaults.headers.common.Authorization;
+        }
+        setProfile(undefined);
+        setIsAuthenticated(false);
+      } finally {
+        if (!cancelled) setIsAuthLoading(false);
       }
     };
 
-  const fetchBlogs =async()=>{
-    try {
-      const {data} =await axios.get("https://blogging-platform-backend-68er.onrender.com/api/blogs/all-blogs");
-      console.log(data);
-      setBlogs(data);
-    } catch (error) {
-      console.log(error);
-    }
-  };
-  fetchBlogs();
-  fetchProfile();
-},[])
+    const fetchBlogs = async () => {
+      try {
+        const { data } = await axios.get(`${API_URL}/api/blogs/all-blogs`);
+        if (!cancelled) setBlogs(data);
+      } catch (error) {
+        console.log(error);
+        if (!cancelled) setBlogs([]);
+      }
+    };
 
-  return(
-    <AuthContext.Provider value={{blogs,profile,setProfile,isAuthenticated, setIsAuthenticated}}>{children}</AuthContext.Provider>
-  )
+    fetchProfile();
+    fetchBlogs();
+    return () => { cancelled = true; };
+  }, []);
+
+  return (
+    <AuthContext.Provider value={{ blogs, profile, setProfile, isAuthenticated, setIsAuthenticated, isAuthLoading }}>
+      {children}
+    </AuthContext.Provider>
+  );
 };
 
-export const useAuth=()=>useContext(AuthContext);
+export const useAuth = () => useContext(AuthContext);
