@@ -44,6 +44,7 @@ function Detail() {
       .filter(Boolean)
       .flatMap((block) => {
         if (block.startsWith("## ")) return [block];
+        if (/^Cover (photo|photograph|painting|sculpture):/i.test(block)) return [block];
         const sentences = block.split(/(?<=[.!?])\s+/).filter(Boolean);
         if (sentences.length < 5) return [block];
         const readableParagraphs = [];
@@ -67,7 +68,7 @@ function Detail() {
 
         {blog.blogImage?.url && <figure className="detail-cover"><img src={blog.blogImage.url} alt={blog.title} /><figcaption>{blog.title} <span>·</span> A story from the CilliBlog community</figcaption></figure>}
 
-        <div className="detail-reading-layout"><article className="detail-article-body">{paragraphs.map((paragraph, index) => paragraph.startsWith("## ") ? <h2 className="detail-section-heading" key={`${index}-${paragraph.slice(3, 18)}`}>{paragraph.slice(3)}</h2> : <p className={index === 0 ? "detail-lead" : ""} key={`${index}-${paragraph.slice(0, 18)}`}>{paragraph}</p>)}<div className="detail-article-signoff"><span><LuFeather size={16} /></span><p>Thanks for spending a little time with this story.</p></div></article><aside className="detail-reading-aside"><div className="detail-aside-card"><span><LuSparkles size={15} /> A THOUGHT TO CARRY</span><p>{blog.category === "Sports" ? "Patience is not standing still. It is paying attention until the right moment arrives." : blog.category === "Coding" ? "A small project finished and shared can teach more than a perfect plan that never ships." : blog.category === "Business" ? "Make your attention a little more intentional, and steady progress has room to grow." : "The best stories leave us with one small idea to notice in our own lives."}</p><i>— CilliBlog</i></div><div className="detail-aside-note"><LuBookOpen size={17} /><span>Enjoyed this read?<br /><strong>There is more to explore.</strong></span></div></aside></div>
+        <div className="detail-reading-layout"><article className="detail-article-body">{paragraphs.map((paragraph, index) => paragraph.startsWith("## ") ? <h2 className="detail-section-heading" key={`${index}-${paragraph.slice(3, 18)}`}>{paragraph.slice(3)}</h2> : <p className={/^Cover (photo|photograph|painting|sculpture):/i.test(paragraph) ? "detail-photo-credit" : index === 0 ? "detail-lead" : ""} key={`${index}-${paragraph.slice(0, 18)}`}>{paragraph}</p>)}<div className="detail-article-signoff"><span><LuFeather size={16} /></span><p>Thanks for spending a little time with this story.</p></div></article><aside className="detail-reading-aside"><div className="detail-aside-card"><span><LuSparkles size={15} /> A THOUGHT TO CARRY</span><p>{blog.category === "Sports" ? "Patience is not standing still. It is paying attention until the right moment arrives." : blog.category === "Coding" ? "A small project finished and shared can teach more than a perfect plan that never ships." : blog.category === "Business" ? "Make your attention a little more intentional, and steady progress has room to grow." : "The best stories leave us with one small idea to notice in our own lives."}</p><i>— CilliBlog</i></div><div className="detail-aside-note"><LuBookOpen size={17} /><span>Enjoyed this read?<br /><strong>There is more to explore.</strong></span></div></aside></div>
       </section>
 
     </main>

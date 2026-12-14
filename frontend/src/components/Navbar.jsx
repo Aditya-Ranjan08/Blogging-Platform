@@ -20,6 +20,8 @@ function Navbar() {
   const user = profile?.user || profile;
 
   const handleLogout = async () => {
+    if (!window.confirm("Are you sure you want to sign out?")) return;
+
     try {
       const { data } = await axios.get("https://blogging-platform-backend-68er.onrender.com/api/users/logout", { withCredentials: true });
       localStorage.removeItem("jwt");
